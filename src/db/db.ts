@@ -9,6 +9,6 @@ export const db = new Dexie('AnimaDatabase') as Dexie & {
 
 db.version(1).stores({
   projects: '++id, projectName',
-  frames: '++id, projectId',
-  layers: '++id, frameId',
+  frames: '++id, projectId, index',
+  layers: '++id, frameId, index',
 });
