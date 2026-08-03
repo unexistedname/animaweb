@@ -1,9 +1,10 @@
-import CanvasView from './CanvasView';
+import './App.css';
+import CanvasViewport from './canvas/CanvasViewport';
 
 export default function App() {
   return (
     <div>
-      <CanvasView width={200} height={100} />
+      <CanvasViewport />
     </div>
   );
 }
