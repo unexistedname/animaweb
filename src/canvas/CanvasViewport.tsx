@@ -1,9 +1,12 @@
-import { Application } from 'pixi.js';
+import { Application, Container } from 'pixi.js';
 import { useEffect, useRef } from 'react';
 import AddCanvasContainer from './canvasContainer';
-import viewportZoom from './viewport-behaviours/viewportZoom';
+import viewportPan from './utils/event-listeners/viewportPan';
+import viewportZoomEventListener from './utils/event-listeners/viewportZoom';
 export default function CanvasViewport() {
   const viewportRef = useRef<HTMLDivElement>(null);
+  let cleanupPanning: () => void;
+  let cleanupZooming: () => void;
 
   useEffect(() => {
     let app: Application | null = null;
@@ -20,19 +23,25 @@ export default function CanvasViewport() {
         app_temp.destroy();
         return;
       }
+
       app = app_temp;
       viewportRef.current?.appendChild(app.canvas);
 
-      const canvasContainer = AddCanvasContainer({ width: 1280, height: 768 });
-      app.stage.addChild(canvasContainer);
-      app.canvas.addEventListener(
-        'wheel',
-        (event) => viewportZoom(event, canvasContainer),
-        {
-          passive: false,
-        },
-      );
+      // Changed later
+      const canvasContainer: Container = AddCanvasContainer({
+        width: 1280,
+        height: 768,
+      });
 
+      canvasContainer.eventMode = 'static';
+      app.stage.addChild(canvasContainer);
+
+      // For Zoom
+      cleanupZooming = viewportZoomEventListener(app, canvasContainer);
+
+      cleanupPanning = viewportPan(app, canvasContainer);
+
+      // Centering the canvas on init
       canvasContainer.position.set(app.screen.width / 2, app.screen.height / 2);
       canvasContainer.pivot.set(
         canvasContainer.width / 2,
@@ -42,9 +51,10 @@ export default function CanvasViewport() {
 
     return () => {
       isDestroyed = true;
+      if (cleanupPanning) cleanupPanning();
+      if (cleanupZooming) cleanupZooming();
       if (app) {
         app.destroy();
-        app.canvas.removeEventListener('wheel', () => viewportZoom);
       }
     };
   }, []);
