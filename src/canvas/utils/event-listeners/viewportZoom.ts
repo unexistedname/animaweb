@@ -21,11 +21,11 @@ export default function viewportZoomEventListener(
 function viewportZoom(event: WheelEvent, container: Container): void {
   event.preventDefault();
 
-  const globalMousePos: coordinatePositions = {
+  const globalPointerPos: coordinatePositions = {
     x: event.clientX,
     y: event.clientY,
   };
-  const localMousePos: coordinatePositions = container.toLocal(globalMousePos);
+  const localPointerPos: coordinatePositions = container.toLocal(globalPointerPos);
 
   const zoomFactor: number =
     event.deltaY / ((event.deltaY / event.deltaY) * 1500);
@@ -34,12 +34,12 @@ function viewportZoom(event: WheelEvent, container: Container): void {
   container.scale.y *= 1 - zoomFactor;
 
   // Get the old pointer posisition relatived from the canvas container
-  const newGlobalMousePos: coordinatePositions =
-    container.toGlobal(localMousePos);
+  const newGlobalPointerPos: coordinatePositions =
+    container.toGlobal(localPointerPos);
 
   // Transform the canvas' position by global pos' difference
-  container.x += globalMousePos.x - newGlobalMousePos.x;
-  container.y += globalMousePos.y - newGlobalMousePos.y;
+  container.x += globalPointerPos.x - newGlobalPointerPos.x;
+  container.y += globalPointerPos.y - newGlobalPointerPos.y;
 }
 
 /*
