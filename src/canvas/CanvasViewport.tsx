@@ -1,9 +1,12 @@
-import { Application, Container } from 'pixi.js';
+import { Application, Container, RenderTexture, Sprite } from 'pixi.js';
 import { useEffect, useRef } from 'react';
 import AddCanvasContainer from './canvasContainer';
 import viewportPan from './utils/event-listeners/viewportPan';
 import viewportZoomEventListener from './utils/event-listeners/viewportZoom';
-export default function CanvasViewport() {
+import type { canvasSize } from '../types/canvasSize';
+import canvasDrawing from './utils/event-listeners/canvasDrawing';
+
+export default function CanvasViewport({ width, height }: canvasSize) {
   const viewportRef = useRef<HTMLDivElement>(null);
   let cleanupPanning: () => void;
   let cleanupZooming: () => void;
@@ -29,17 +32,12 @@ export default function CanvasViewport() {
 
       // Changed later
       const canvasContainer: Container = AddCanvasContainer({
-        width: 1280,
-        height: 768,
+        width: width,
+        height: height,
       });
 
       canvasContainer.eventMode = 'static';
       app.stage.addChild(canvasContainer);
-
-      // For Zoom
-      cleanupZooming = viewportZoomEventListener(app, canvasContainer);
-
-      cleanupPanning = viewportPan(app, canvasContainer);
 
       // Centering the canvas on init
       canvasContainer.position.set(app.screen.width / 2, app.screen.height / 2);
@@ -47,6 +45,20 @@ export default function CanvasViewport() {
         canvasContainer.width / 2,
         canvasContainer.height / 2,
       );
+
+      // ===== UTILITY =====
+
+      cleanupZooming = viewportZoomEventListener(app, canvasContainer);
+      cleanupPanning = viewportPan(app, canvasContainer);
+
+      // For Drawing
+      const canvasLayer = RenderTexture.create({
+        width: width,
+        height: height,
+      });
+      const activeCanvasLayer = new Sprite(canvasLayer);
+      canvasContainer.addChild(activeCanvasLayer);
+      canvasDrawing(app, canvasContainer, canvasLayer, { width, height });
     })();
 
     return () => {
