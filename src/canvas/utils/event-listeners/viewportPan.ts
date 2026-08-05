@@ -53,6 +53,7 @@ export default function viewportPan(
   function onSpaceUp(event: KeyboardEvent) {
     if (event.code === 'Space') {
       panningMode = false;
+      isDragging = false;
       app.canvas.style.cursor = 'default';
     }
   }
