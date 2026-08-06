@@ -5,11 +5,15 @@ import viewportPan from './utils/event-listeners/viewportPan';
 import viewportZoomEventListener from './utils/event-listeners/viewportZoom';
 import type { canvasSize } from '../types/canvasSize';
 import canvasDrawing from './utils/event-listeners/canvasDrawing';
+import type { Tools } from '../enums/tools';
 
 export default function CanvasViewport({ width, height }: canvasSize) {
   const viewportRef = useRef<HTMLDivElement>(null);
+  const activeToolRef = useRef<Tools>('BRUSH');
+
   let cleanupPanning: () => void;
   let cleanupZooming: () => void;
+  let cleanupDrawing: () => void;
 
   useEffect(() => {
     let app: Application | null = null;
@@ -49,7 +53,7 @@ export default function CanvasViewport({ width, height }: canvasSize) {
       // ===== UTILITY =====
 
       cleanupZooming = viewportZoomEventListener(app, canvasContainer);
-      cleanupPanning = viewportPan(app, canvasContainer);
+      cleanupPanning = viewportPan(app, canvasContainer, activeToolRef);
 
       // For Drawing
       const canvasLayer = RenderTexture.create({
@@ -58,13 +62,14 @@ export default function CanvasViewport({ width, height }: canvasSize) {
       });
       const activeCanvasLayer = new Sprite(canvasLayer);
       canvasContainer.addChild(activeCanvasLayer);
-      canvasDrawing(app, canvasContainer, canvasLayer, { width, height });
+      cleanupDrawing = canvasDrawing(app, canvasContainer, canvasLayer, activeToolRef);
     })();
 
     return () => {
       isDestroyed = true;
       if (cleanupPanning) cleanupPanning();
       if (cleanupZooming) cleanupZooming();
+      if (cleanupDrawing) cleanupDrawing();
       if (app) {
         app.destroy();
       }
