@@ -1,26 +1,27 @@
 import { Application, Container } from 'pixi.js';
-import type { coordinatePositions } from '../../../types/coordinatePositions';
-import { Tools } from '../../../enums/tools';
+import type { coordinatePositions } from '../../types/coordinatePositions';
+import { Tools } from '../../enums/tools';
+import type ToolsRefContext from '../../types/toolsRefContext';
 
 export default function viewportPan(
   app: Application,
   container: Container,
-  toolRef: React.RefObject<Tools>
+  tools: ToolsRefContext,
 ): () => void {
   let isDragging: boolean = false;
   let dragStartPos: coordinatePositions;
   let canvasStartPos: coordinatePositions;
-  let prevTool: Tools = toolRef.current;
+  let prevTool: Tools = tools.toolsRef.current;
 
   function isPanning(): boolean {
-    return toolRef.current == Tools.PAN;
+    return tools.toolsRef.current == Tools.PAN;
   }
   function onPointerDown(event: MouseEvent): void {
     if (!isPanning()) return;
 
     app.canvas.style.cursor = 'grabbing';
     isDragging = true;
-    
+
     dragStartPos = {
       x: event.clientX,
       y: event.clientY,
@@ -53,13 +54,13 @@ export default function viewportPan(
     if (event.code === 'Space') {
       event.preventDefault();
       app.canvas.style.cursor = 'grab';
-      prevTool = toolRef.current;
-      toolRef.current = Tools.PAN;
+      prevTool = tools.toolsRef.current;
+      tools.setTool(Tools.PAN);
     }
   }
   function onSpaceUp(event: KeyboardEvent) {
     if (event.code === 'Space') {
-      toolRef.current = prevTool;
+      tools.setTool(prevTool);
       isDragging = false;
       app.canvas.style.cursor = 'default';
     }

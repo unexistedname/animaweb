@@ -4,15 +4,16 @@ import {
   type Application,
   type Container,
 } from 'pixi.js';
-import type { coordinatePositions } from '../../../types/coordinatePositions';
+import type { coordinatePositions } from '../../types/coordinatePositions';
 import type React from 'react';
-import { Tools } from '../../../enums/tools';
+import { Tools } from '../../enums/tools';
+import type ToolsRefContext from '../../types/toolsRefContext';
 
 export default function canvasDrawing(
   app: Application,
   container: Container,
   layer: RenderTexture,
-  toolRef: React.RefObject<Tools>,
+  tools: ToolsRefContext,
 ): () => void {
   let lastPos: coordinatePositions;
   let isDrawing: boolean = false;
@@ -21,11 +22,14 @@ export default function canvasDrawing(
   container.addChild(drawingPad);
 
   function isDrawingSelected(): boolean {
-    return toolRef.current === Tools.BRUSH || toolRef.current === Tools.ERASER;
+    return (
+      tools.toolsRef.current === Tools.BRUSH ||
+      tools.toolsRef.current === Tools.ERASER
+    );
   }
   function drawing(from: coordinatePositions, to: coordinatePositions): void {
     drawingPad.blendMode =
-      toolRef.current === Tools.ERASER ? 'erase' : 'normal';
+      tools.toolsRef.current === Tools.ERASER ? 'erase' : 'normal';
 
     drawingPad.moveTo(from.x, from.y);
     drawingPad.lineTo(to.x, to.y);
@@ -44,11 +48,12 @@ export default function canvasDrawing(
 
     drawingPad.clear();
   }
-  function toggleDrawing(event: KeyboardEvent) {
+  function toggleDrawing(event: KeyboardEvent): void {
     if (event.repeat) return;
     if (event.code === 'KeyB') {
-      toolRef.current =
-        toolRef.current === Tools.ERASER ? Tools.BRUSH : Tools.ERASER;
+      tools.setTool(
+        tools.toolsRef.current === Tools.ERASER ? Tools.BRUSH : Tools.ERASER,
+      );
     }
   }
   function onStartDrawing(event: MouseEvent): void {
