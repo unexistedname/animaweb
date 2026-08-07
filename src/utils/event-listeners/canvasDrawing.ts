@@ -5,7 +5,6 @@ import {
   type Container,
 } from 'pixi.js';
 import type { coordinatePositions } from '../../types/coordinatePositions';
-import type React from 'react';
 import { Tools } from '../../enums/tools';
 import type ToolsRefContext from '../../types/toolsRefContext';
 
