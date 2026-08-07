@@ -1,10 +1,10 @@
 import './App.css';
-import CanvasViewport from './canvas/CanvasViewport';
-
-export default function App() {
+import Canvas from './pages/Canvas';
+import type React from 'react';
+export default function App(): React.ReactElement {
   return (
     <div>
-      <CanvasViewport width={1280} height={786} />
+      <Canvas />
     </div>
   );
 }
