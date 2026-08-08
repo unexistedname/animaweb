@@ -3,6 +3,8 @@ import CanvasViewport from '../features/canvas/CanvasViewport';
 import type React from 'react';
 import ToolBar from '../features/canvas/Toolbar';
 import { ToolsProvider } from '../context/ToolsRef';
+import LayerPanel from '../features/canvas/LayerPanel';
+import TimelinePanel from '../features/canvas/TimelinePanel';
 
 export default function CanvasPage(): React.ReactElement {
   return (
@@ -12,6 +14,8 @@ export default function CanvasPage(): React.ReactElement {
         <CanvasViewport width={1280} height={786} />
         <TopBar />
         <ToolBar />
+        <LayerPanel />
+        <TimelinePanel />
       </div>
     </ToolsProvider>
   );
