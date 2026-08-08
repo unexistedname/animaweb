@@ -68,7 +68,7 @@ export default function canvasDrawing(
   }
   function onDrawing(event: MouseEvent): void {
     if (!isDrawing || !isDrawingSelected()) return;
-
+    app.canvas.style.cursor = 'default'; // temp
     const localPointerPos: coordinatePositions = container.toLocal({
       x: event.clientX,
       y: event.clientY,
