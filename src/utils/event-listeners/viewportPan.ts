@@ -50,9 +50,9 @@ export default function viewportPan(
   }
 
   function onSpaceDown(event: KeyboardEvent) {
+    event.preventDefault();
     if (event.repeat) return;
     if (event.code === 'Space') {
-      event.preventDefault();
       app.canvas.style.cursor = 'grab';
       prevTool = tools.toolsRef.current;
       tools.setTool(Tools.PAN);
