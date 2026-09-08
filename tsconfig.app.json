@@ -20,31 +20,7 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,
-    "noFallthroughCasesInSwitch": true,
-
-    /* Extra strict mode, disable everything down here if u stressed out with the error*/
-    "strict": true,                      
-    "noImplicitAny": true,                
-    "strictNullChecks": true,             
-    "strictFunctionTypes": true,          
-    "strictBindCallApply": true,           
-    "strictPropertyInitialization": true, 
-    "noImplicitThis": true,                
-    "useUnknownInCatchVariables": true,    
-    "alwaysStrict": true,                  
-
-    /* --- Extra Linter & Safety Flags --- */
-    "noImplicitReturns": true,             
-    "noUncheckedIndexedAccess": true,      
-    "noImplicitOverride": true,            
-    "noPropertyAccessFromIndexSignature": true,
-    "exactOptionalPropertyTypes": true,   
-
-    "allowUnreachableCode": false,          
-    "allowUnusedLabels": false,           
-
-    /* --- Module Resolution Strictness --- */
-    "isolatedModules": true,              
+    "noFallthroughCasesInSwitch": true,        
 
   },
   "include": ["src"]

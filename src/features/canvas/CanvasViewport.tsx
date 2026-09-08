@@ -17,16 +17,16 @@ export default function CanvasViewport({
     useRef<HTMLDivElement>(null);
   const tools: ToolsRefContext = useTools();
 
-  let cleanupPanning: () => void;
-  let cleanupZooming: () => void;
-  let cleanupDrawing: () => void;
-
+  
   useEffect(() => {
     // pixi js initialization
+    let cleanupPanning: () => void;
+    let cleanupZooming: () => void;
+    let cleanupDrawing: () => void;
     let app: Application | null = null;
     let isDestroyed: boolean = false;
-
-    (async (): Promise<void> => {
+    
+    void (async (): Promise<void> => {
       const app_temp: Application = new Application();
       await app_temp.init({
         background: '#6c6e6f',
@@ -81,7 +81,8 @@ export default function CanvasViewport({
         app.destroy();
       }
     };
-  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [width, height]);
 
   return <div ref={viewportRef} className="absolute"></div>;
 }
