@@ -1,11 +1,10 @@
-import { Application, Container } from 'pixi.js';
 import type { coordinatePositions } from '../../types/coordinatePositions';
 import { Tools } from '../../enums/tools';
 import type ToolsRefContext from '../../types/toolsRefContext';
+import type { CanvasRef } from '../../types/canvasRef';
 
 export default function viewportPan(
-  app: Application,
-  container: Container,
+  Canvas: CanvasRef,
   tools: ToolsRefContext,
 ): () => void {
   let isDragging: boolean = false;
@@ -19,7 +18,7 @@ export default function viewportPan(
   function onPointerDown(event: MouseEvent): void {
     if (!isPanning()) return;
 
-    app.canvas.style.cursor = 'grabbing';
+    Canvas.app.canvas.style.cursor = 'grabbing';
     isDragging = true;
 
     dragStartPos = {
@@ -27,14 +26,14 @@ export default function viewportPan(
       y: event.clientY,
     };
     canvasStartPos = {
-      x: container.x,
-      y: container.y,
+      x: Canvas.container.x,
+      y: Canvas.container.y,
     };
   }
   function onPointerUp(): void {
     if (!isPanning()) return;
 
-    app.canvas.style.cursor = 'grab';
+    Canvas.app.canvas.style.cursor = 'grab';
     isDragging = false;
   }
   function onPointerMove(event: MouseEvent): void {
@@ -45,15 +44,15 @@ export default function viewportPan(
       y: event.clientY - dragStartPos.y,
     };
 
-    container.x = canvasStartPos.x + delta.x;
-    container.y = canvasStartPos.y + delta.y;
+    Canvas.container.x = canvasStartPos.x + delta.x;
+    Canvas.container.y = canvasStartPos.y + delta.y;
   }
 
   function onSpaceDown(event: KeyboardEvent) {
     event.preventDefault();
     if (event.repeat) return;
     if (event.code === 'Space') {
-      app.canvas.style.cursor = 'grab';
+      Canvas.app.canvas.style.cursor = 'grab';
       prevTool = tools.toolsRef.current;
       tools.setTool(Tools.PAN);
     }
@@ -62,21 +61,21 @@ export default function viewportPan(
     if (event.code === 'Space') {
       tools.setTool(prevTool);
       isDragging = false;
-      app.canvas.style.cursor = 'default';
+      Canvas.app.canvas.style.cursor = 'default';
     }
   }
 
   window.addEventListener('keydown', onSpaceDown, { passive: false });
   window.addEventListener('keyup', onSpaceUp);
-  app.canvas.addEventListener('pointerdown', onPointerDown);
-  app.canvas.addEventListener('pointerup', onPointerUp);
-  app.canvas.addEventListener('pointermove', onPointerMove);
+  Canvas.app.canvas.addEventListener('pointerdown', onPointerDown);
+  Canvas.app.canvas.addEventListener('pointerup', onPointerUp);
+  Canvas.app.canvas.addEventListener('pointermove', onPointerMove);
 
   return () => {
     window.removeEventListener('keydown', onSpaceDown);
     window.removeEventListener('keyup', onSpaceUp);
-    app.canvas.removeEventListener('pointerdown', onPointerDown);
-    app.canvas.removeEventListener('pointerup', onPointerUp);
-    app.canvas.removeEventListener('pointermove', onPointerMove);
+    Canvas.app.canvas.removeEventListener('pointerdown', onPointerDown);
+    Canvas.app.canvas.removeEventListener('pointerup', onPointerUp);
+    Canvas.app.canvas.removeEventListener('pointermove', onPointerMove);
   };
 }

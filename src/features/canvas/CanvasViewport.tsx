@@ -8,6 +8,8 @@ import type { canvasSize } from '../../types/canvasSize';
 import canvasDrawing from '../../utils/event-listeners/canvasDrawing';
 import { useTools } from '../../hooks/useTools';
 import type ToolsRefContext from '../../types/toolsRefContext';
+import addProjectTest from '../../db/addProject';
+import type { CanvasRef } from '../../types/canvasRef';
 
 export default function CanvasViewport({
   width,
@@ -16,7 +18,7 @@ export default function CanvasViewport({
   const viewportRef: React.RefObject<HTMLDivElement | null> =
     useRef<HTMLDivElement>(null);
   const tools: ToolsRefContext = useTools();
-
+  const canvasRef: React.RefObject<CanvasRef | null> = useRef<CanvasRef | null>(null);
   
   useEffect(() => {
     // pixi js initialization
@@ -57,19 +59,31 @@ export default function CanvasViewport({
         canvasContainer.height / 2,
       );
 
-      // ===== UTILITY =====
+      // Load db
+      const datas = await addProjectTest();
 
-      cleanupZooming = viewportZoomEventListener(app, canvasContainer);
-      cleanupPanning = viewportPan(app, canvasContainer, tools);
+      // ===== UTILITY =====
+ 
+
 
       // For Drawing
-      const canvasLayer: RenderTexture = RenderTexture.create({
+      const layerRender: RenderTexture = RenderTexture.create({
         width: width,
         height: height,
       });
-      const activeCanvasLayer: Sprite = new Sprite(canvasLayer);
-      canvasContainer.addChild(activeCanvasLayer);
-      cleanupDrawing = canvasDrawing(app, canvasContainer, canvasLayer, tools);
+      const activeLayerSprite: Sprite = new Sprite(layerRender);
+      canvasRef.current = {
+        app,
+        container: canvasContainer,
+        activeLayerSprite,
+        layerRender,
+        currentLayerId: datas?.layerId,
+      };
+      canvasContainer.addChild(activeLayerSprite);
+      cleanupDrawing = canvasDrawing(canvasRef.current, tools);
+
+      cleanupZooming = viewportZoomEventListener(canvasRef.current);
+      cleanupPanning = viewportPan(canvasRef.current, tools);
     })();
 
     return () => {

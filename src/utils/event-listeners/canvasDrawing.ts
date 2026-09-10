@@ -1,24 +1,19 @@
 import {
-  Graphics,
-  RenderTexture,
-  type Application,
-  type Container,
-} from 'pixi.js';
+  Graphics,} from 'pixi.js';
 import type { coordinatePositions } from '../../types/coordinatePositions';
 import { Tools } from '../../enums/tools';
 import type ToolsRefContext from '../../types/toolsRefContext';
+import type { CanvasRef } from '../../types/canvasRef';
 
 export default function canvasDrawing(
-  app: Application,
-  container: Container,
-  layer: RenderTexture,
+  Canvas: CanvasRef,
   tools: ToolsRefContext,
 ): () => void {
   let lastPos: coordinatePositions;
   let isDrawing: boolean = false;
 
   const drawingPad: Graphics = new Graphics();
-  container.addChild(drawingPad);
+  Canvas.container.addChild(drawingPad);
 
   function isDrawingSelected(): boolean {
     return (
@@ -39,11 +34,14 @@ export default function canvasDrawing(
       join: 'round',
     });
 
-    app.renderer.render({
-      target: layer,
+    Canvas.app.renderer.render({
+      target: Canvas.layerRender,
       container: drawingPad,
       clear: false,
     });
+
+    // save to db
+    
 
     drawingPad.clear();
   }
@@ -59,7 +57,7 @@ export default function canvasDrawing(
     if (!isDrawingSelected()) return;
     isDrawing = true;
 
-    const localPointerPos: coordinatePositions = container.toLocal({
+    const localPointerPos: coordinatePositions = Canvas.container.toLocal({
       x: event.clientX,
       y: event.clientY,
     });
@@ -68,8 +66,8 @@ export default function canvasDrawing(
   }
   function onDrawing(event: MouseEvent): void {
     if (!isDrawing || !isDrawingSelected()) return;
-    app.canvas.style.cursor = 'default'; // temp
-    const localPointerPos: coordinatePositions = container.toLocal({
+    Canvas.app.canvas.style.cursor = 'default'; // temp
+    const localPointerPos: coordinatePositions = Canvas.container.toLocal({
       x: event.clientX,
       y: event.clientY,
     });
@@ -83,17 +81,17 @@ export default function canvasDrawing(
     drawingPad.clear();
   }
 
-  container.addEventListener('pointerdown', onStartDrawing);
-  container.addEventListener('pointermove', onDrawing);
-  container.addEventListener('pointerup', onEndDrawing);
-  container.addEventListener('pointerleave', onEndDrawing);
+  Canvas.container.addEventListener('pointerdown', onStartDrawing);
+  Canvas.container.addEventListener('pointermove', onDrawing);
+  Canvas.container.addEventListener('pointerup', onEndDrawing);
+  Canvas.container.addEventListener('pointerleave', onEndDrawing);
   window.addEventListener('keydown', toggleDrawing);
 
   return () => {
-    container.removeEventListener('pointerdown', onStartDrawing);
-    container.removeEventListener('pointermove', onDrawing);
-    container.removeEventListener('pointerup', onEndDrawing);
-    container.removeEventListener('pointerleave', onEndDrawing);
+    Canvas.container.removeEventListener('pointerdown', onStartDrawing);
+    Canvas.container.removeEventListener('pointermove', onDrawing);
+    Canvas.container.removeEventListener('pointerup', onEndDrawing);
+    Canvas.container.removeEventListener('pointerleave', onEndDrawing);
     window.removeEventListener('keydown', toggleDrawing);
   };
 }

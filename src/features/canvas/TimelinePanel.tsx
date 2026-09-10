@@ -4,6 +4,7 @@ import type React from 'react';
 import FrameContent from '../../components/FrameContent';
 import VerticalDivider from '../../components/VerticalDivider';
 
+
 export default function TimelinePanel(): React.ReactElement {
   const frames: number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
   const [active, setActive] = useState<number>(0);

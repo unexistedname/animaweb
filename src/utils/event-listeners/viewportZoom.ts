@@ -1,20 +1,18 @@
-import { Application, Container } from 'pixi.js';
+import { Container } from 'pixi.js';
 import type { coordinatePositions } from '../../types/coordinatePositions';
+import type { CanvasRef } from '../../types/canvasRef';
 
-export default function viewportZoomEventListener(
-  app: Application,
-  container: Container,
-): () => void {
+export default function viewportZoomEventListener(Canvas: CanvasRef): () => void {
   function eventHandler(event: WheelEvent): void {
-    viewportZoom(event, container);
+    viewportZoom(event, Canvas.container);
   }
 
-  app.canvas.addEventListener('wheel', eventHandler, {
+  Canvas.app.canvas.addEventListener('wheel', eventHandler, {
     passive: false,
   });
 
   return () => {
-    app.canvas.removeEventListener('wheel', eventHandler);
+    Canvas.app.canvas.removeEventListener('wheel', eventHandler);
   };
 }
 

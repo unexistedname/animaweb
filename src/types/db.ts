@@ -1,6 +1,6 @@
 export interface Projects {
   id: number;
-  projectName: String;
+  projectName: string;
   canvasWidth: number;
   canvasHeight: number;
   fps: number;
